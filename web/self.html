@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Pause my tiffin · Open MSME</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme-init.js"></script>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/accent.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> <span id="kitchen">Your tiffin</span></span>
+    <span class="sp"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero compact">
+    <p class="eyebrow">Pause or skip</p>
+    <h1 id="hello">Your deliveries</h1>
+    <p class="lede" id="rule"></p>
+  </section>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="card panel" id="cal-card" hidden>
+    <h2>Your next plan days</h2>
+    <p class="hint" id="pack-line" hidden></p>
+    <div id="days"></div>
+  </section>
+
+  <section class="card panel" id="pause-card" hidden>
+    <h2>Pause or skip</h2>
+    <form id="pause-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="from">From</label><input type="date" id="from" required></div>
+        <div class="field"><label for="to">To <span class="hint">same day to skip one; blank until you resume</span></label><input type="date" id="to"></div>
+      </div>
+      <p class="hint" id="cap-line" hidden></p>
+      <div class="btnrow"><button class="btn primary" type="submit">Pause these days</button></div>
+    </form>
+    <h3 class="sub">Your pauses</h3>
+    <ul class="pauses" id="pauses"></ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses</span>
+    <span id="call"></span>
+  </div>
+</footer>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/self.js"></script>
+</body>
+</html>

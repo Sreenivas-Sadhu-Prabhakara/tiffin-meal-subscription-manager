@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Tiffin &amp; Meal-Subscription Manager · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Tiffin Subscriptions <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your book is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero compact">
+    <p class="eyebrow">Food · India and the Philippines</p>
+    <h1 id="kitchen-name">Tiffin &amp; meal-subscription manager</h1>
+    <p class="lede">Plans, pauses and skips with a cut-off, pro-rata bills, and tomorrow's roster by route. <span id="cutoff-line"></span></p>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="roster" aria-pressed="true">Delivery roster</button>
+    <button type="button" data-tab="subs" aria-pressed="false">Subscribers &amp; pauses</button>
+    <button type="button" data-tab="plans" aria-pressed="false">Plans</button>
+    <button type="button" data-tab="bills" aria-pressed="false">Bills</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Kitchen settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── roster ───────── -->
+  <section class="card panel" id="panel-roster">
+    <h2>Who gets what, where</h2>
+    <div class="toolbar">
+      <div class="field">
+        <label for="roster-date">Delivery day</label>
+        <input type="date" id="roster-date">
+      </div>
+      <button class="btn ghost" type="button" id="roster-prev">← Day before</button>
+      <button class="btn ghost" type="button" id="roster-next">Day after →</button>
+      <a class="btn ghost" id="roster-csv" href="api/roster.csv" download>Download CSV</a>
+      <button class="btn ghost" type="button" id="roster-print">Print</button>
+    </div>
+    <p class="hint" id="roster-holiday" hidden>This is a kitchen holiday: nobody is delivered to and nobody is charged.</p>
+    <div class="counts" id="kitchen-counts"></div>
+    <div id="routes"></div>
+    <div id="held"></div>
+  </section>
+
+  <!-- ───────── subscribers ───────── -->
+  <section class="card panel" id="panel-subs" hidden>
+    <h2>Subscribers</h2>
+    <p class="hint">Today's status and the next six plan days. A pause asked for after the cut-off starts on the first day that can still change; tick <em>override</em> only for a request that reached you in time.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="subs-table">
+        <thead><tr><th>Customer</th><th>Route</th><th>Plan</th><th class="num">Qty</th><th>Today</th><th>Next plan days</th><th>Pack</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="subs-empty">No subscribers yet. Make a plan first, then add a subscriber below.</p>
+
+    <div class="split">
+      <form class="subform" id="sub-form" autocomplete="off">
+        <h3 class="sub" id="sub-form-title">Add a subscriber</h3>
+        <input type="hidden" id="sub-id">
+        <div class="field"><label for="sub-customer">Name</label><input type="text" id="sub-customer" required maxlength="120"></div>
+        <div class="row2">
+          <div class="field"><label for="sub-phone">Phone</label><input type="text" id="sub-phone" maxlength="40"></div>
+          <div class="field"><label for="sub-plan">Plan</label><select id="sub-plan"></select></div>
+        </div>
+        <div class="field"><label for="sub-address">Delivery address</label><input type="text" id="sub-address" maxlength="300"></div>
+        <div class="row3">
+          <div class="field"><label for="sub-route">Route</label><input type="text" id="sub-route" list="route-list" maxlength="60"></div>
+          <div class="field"><label for="sub-stop">Stop no. <span class="hint">order on route</span></label><input type="number" id="sub-stop" min="0" step="1" value="0"></div>
+          <div class="field"><label for="sub-qty">Tiffins</label><input type="number" id="sub-qty" min="1" max="500" step="1" value="1"></div>
+        </div>
+        <datalist id="route-list"></datalist>
+        <div class="row2">
+          <div class="field"><label for="sub-start">Start</label><input type="date" id="sub-start" required></div>
+          <div class="field"><label for="sub-end">Last day <span class="hint">blank = ongoing</span></label><input type="date" id="sub-end"></div>
+        </div>
+        <div class="field"><label for="sub-notes">Notes for the kitchen and rider <span class="hint">Jain, no onion, ring bell twice…</span></label><input type="text" id="sub-notes" maxlength="300"></div>
+        <div class="btnrow">
+          <button class="btn primary" type="submit">Save subscriber</button>
+          <button class="btn ghost" type="button" id="sub-clear">Clear</button>
+          <button class="btn ghost danger" type="button" id="sub-delete" hidden>Delete</button>
+        </div>
+      </form>
+
+      <form class="subform" id="pause-form" autocomplete="off">
+        <h3 class="sub">Pause or skip</h3>
+        <div class="field"><label for="pause-sub">Subscriber</label><select id="pause-sub"></select></div>
+        <div class="row2">
+          <div class="field"><label for="pause-from">From</label><input type="date" id="pause-from" required></div>
+          <div class="field"><label for="pause-to">To <span class="hint">same day = skip; blank = until resumed</span></label><input type="date" id="pause-to"></div>
+        </div>
+        <div class="field"><label for="pause-note">Note</label><input type="text" id="pause-note" maxlength="200"></div>
+        <label class="check"><input type="checkbox" id="pause-override"> Override the cut-off and pause cap (the request reached me in time)</label>
+        <div class="btnrow"><button class="btn primary" type="submit">Record pause</button></div>
+        <h3 class="sub">Pauses on this subscriber</h3>
+        <ul class="pauses" id="pause-list"></ul>
+        <h3 class="sub">Self-serve pause link</h3>
+        <p class="hint">Send this to the customer. It shows only their first name, plan and calendar, and lets them pause or resume within your cut-off. Make a new link to stop an old one working.</p>
+        <div class="linkrow"><input type="text" id="self-link" readonly aria-label="Self-serve link"><button class="btn ghost" type="button" id="self-copy">Copy</button><button class="btn ghost" type="button" id="self-rotate">New link</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ───────── plans ───────── -->
+  <section class="card panel" id="panel-plans" hidden>
+    <h2>Plans</h2>
+    <p class="hint"><strong>Monthly</strong> plans are billed after the month ends, for the share of plan days actually delivered. <strong>Pack</strong> plans are paid in advance for a number of meal-days; a pause or a kitchen holiday pushes the last day out instead of giving money back.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="plans-table">
+        <thead><tr><th>Plan</th><th>Meals</th><th>Days</th><th>Basis</th><th class="num">Price</th><th class="num">Pause cap</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <form class="subform narrow" id="plan-form" autocomplete="off">
+      <h3 class="sub" id="plan-form-title">Add a plan</h3>
+      <input type="hidden" id="plan-id">
+      <div class="field"><label for="plan-name">Name</label><input type="text" id="plan-name" required maxlength="80" placeholder="Veg lunch, Mon–Sat"></div>
+      <fieldset class="field"><legend>Meals in each delivery</legend>
+        <div class="checks" id="plan-slots">
+          <label class="check"><input type="checkbox" value="breakfast"> Breakfast</label>
+          <label class="check"><input type="checkbox" value="lunch" checked> Lunch</label>
+          <label class="check"><input type="checkbox" value="snacks"> Snacks</label>
+          <label class="check"><input type="checkbox" value="dinner"> Dinner</label>
+        </div>
+      </fieldset>
+      <fieldset class="field"><legend>Delivery days</legend>
+        <div class="checks" id="plan-days"></div>
+      </fieldset>
+      <div class="row2">
+        <div class="field"><label for="plan-basis">Basis</label>
+          <select id="plan-basis"><option value="monthly">Monthly, billed after the month</option><option value="pack">Prepaid pack of meal-days</option></select>
+        </div>
+        <div class="field"><label for="plan-price">Price per tiffin <span class="hint" id="plan-price-hint">for a full month</span></label><input type="text" id="plan-price" inputmode="decimal" required placeholder="3000.00"></div>
+      </div>
+      <div class="row2">
+        <div class="field" id="plan-packdays-field" hidden><label for="plan-packdays">Meal-days in a pack</label><input type="number" id="plan-packdays" min="1" max="366" value="26"></div>
+        <div class="field"><label for="plan-maxpause">Pause cap <span class="hint">days a month, 0 = none</span></label><input type="number" id="plan-maxpause" min="0" max="31" value="0"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save plan</button>
+        <button class="btn ghost" type="button" id="plan-clear">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── bills ───────── -->
+  <section class="card panel" id="panel-bills" hidden>
+    <h2>Monthly bills, pro rata</h2>
+    <div class="toolbar">
+      <div class="field"><label for="bill-month">Month</label><input type="month" id="bill-month"></div>
+      <button class="btn primary" type="button" id="bill-run">Issue bills for this month</button>
+    </div>
+    <p class="hint">Price × tiffins × delivered plan days ÷ the month's plan days, rounded once to the paisa or centavo. A month can be issued once it has ended; after that its days are locked against pauses and edits.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="draft-table">
+        <thead><tr><th>Customer</th><th>Plan</th><th class="num">Plan days</th><th class="num">Delivered</th><th class="num">Paused</th><th class="num">Holiday</th><th class="num">Outside</th><th class="num">Amount</th><th class="num">Tax</th><th class="num">Total</th><th>Bill</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="draft-empty" hidden>No monthly subscriber had a delivery in this month.</p>
+
+    <h3 class="sub">Issued bills</h3>
+    <div class="tablewrap">
+      <table class="breakdown" id="inv-table">
+        <thead><tr><th>No.</th><th>Issued</th><th>Customer</th><th>For</th><th class="num">Total</th><th>Paid</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="inv-empty">No bills issued yet.</p>
+
+    <form class="subform narrow" id="paid-form" autocomplete="off" hidden>
+      <h3 class="sub">Record payment for <span id="paid-number"></span></h3>
+      <div class="row3">
+        <div class="field"><label for="paid-on">Paid on</label><input type="date" id="paid-on" required></div>
+        <div class="field"><label for="paid-method">Method</label>
+          <select id="paid-method"><option>UPI</option><option>GCash</option><option>Maya</option><option>Cash</option><option>Bank transfer</option><option>Other</option></select>
+        </div>
+        <div class="field"><label for="paid-ref">Reference <span class="hint">UTR / ref no.</span></label><input type="text" id="paid-ref" maxlength="80"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save payment</button><button class="btn ghost" type="button" id="paid-cancel">Cancel</button></div>
+    </form>
+
+    <article class="invoice" id="invoice-view" hidden></article>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Kitchen settings</h2>
+    <form id="biz-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="biz-name">Kitchen name</label><input type="text" id="biz-name" maxlength="120"></div>
+        <div class="field"><label for="biz-market">Market</label><select id="biz-market"><option value="IN">India (₹, IST)</option><option value="PH">Philippines (₱, PHT)</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="biz-address">Address</label><input type="text" id="biz-address" maxlength="300"></div>
+        <div class="field"><label for="biz-phone">Phone</label><input type="text" id="biz-phone" maxlength="40"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="biz-licence">Food licence no. <span class="hint">FSSAI (IN) · sanitary permit / LTO (PH)</span></label><input type="text" id="biz-licence" maxlength="60"></div>
+        <div class="field"><label for="biz-taxid">Tax ID <span class="hint">GSTIN (IN) · TIN (PH), if registered</span></label><input type="text" id="biz-taxid" maxlength="40"></div>
+      </div>
+      <h3 class="sub">Cut-off</h3>
+      <div class="row3">
+        <div class="field"><label for="biz-cut-days">Days before delivery</label><input type="number" id="biz-cut-days" min="0" max="7"></div>
+        <div class="field"><label for="biz-cut-hour">Hour (0–23)</label><input type="number" id="biz-cut-hour" min="0" max="23"></div>
+        <div class="field"><label for="biz-cut-min">Minute</label><input type="number" id="biz-cut-min" min="0" max="59"></div>
+      </div>
+      <h3 class="sub">Tax on bills <span class="basis convention">check current rules</span></h3>
+      <p class="hint">No rate is built in. Whether your tiffin service charges GST (India) or VAT or percentage tax (Philippines), and at what rate, depends on your registration and turnover. Enter the rate your accountant gives you, or leave it at 0.</p>
+      <div class="row2">
+        <div class="field"><label for="biz-tax-label">Tax name</label><input type="text" id="biz-tax-label" maxlength="30" placeholder="GST / VAT"></div>
+        <div class="field"><label for="biz-tax">Rate, per cent</label><input type="text" id="biz-tax" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <h3 class="sub">Payment details printed on bills</h3>
+      <div class="row2">
+        <div class="field"><label for="biz-upi">UPI ID (India)</label><input type="text" id="biz-upi" maxlength="80" placeholder="kitchen@bank"></div>
+        <div class="field"><label for="biz-wallet">E-wallet (Philippines)</label><input type="text" id="biz-wallet" maxlength="80" placeholder="GCash 0917 000 0000"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="biz-prefix">Bill number prefix</label><input type="text" id="biz-prefix" maxlength="12"></div>
+        <div class="field"><label for="biz-next">Next bill number <span class="hint">never moves back</span></label><input type="number" id="biz-next" min="1"></div>
+      </div>
+      <div class="field"><label for="biz-holidays">Kitchen holidays <span class="hint">one date per line, YYYY-MM-DD — no delivery, no charge</span></label><textarea id="biz-holidays" rows="4"></textarea></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · nothing leaves this machine</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

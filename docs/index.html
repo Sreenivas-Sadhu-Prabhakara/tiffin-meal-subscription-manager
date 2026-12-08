@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Tiffin &amp; Meal-Subscription Manager · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for tiffin services and meal-prep kitchens in India and the Philippines: plans, pauses and skips with a cut-off, pro-rata monthly bills, prepaid packs that extend on pause, a daily per-route delivery roster, and a self-serve pause link for each customer.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Tiffin Subscriptions <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Food · India and the Philippines</p>
+    <h1>Tiffin &amp; meal-subscription manager</h1>
+    <p class="lede">Subscription meal sellers run on a notebook full of "skip tomorrow", "pause till the 20th" and "how much do I owe this month?". This keeps the plans, applies your cut-off to every pause, works out the pro-rata bill, and prints tomorrow's roster by route — and gives each customer a link to pause their own tiffin.</p>
+    <div class="who">
+      <span class="pill">Tiffin services, dabba kitchens, meal-prep, office-lunch caterers</span>
+      <span class="pill reg">FSS Act 2006 · CGST Rules 2017 · PD 856 · RA 11976</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Plans.</strong> A plan is a set of meals (breakfast, lunch, snacks, dinner — or any slot you name), the days of the week it goes out, and a price. It is paid for one of two ways:</p>
+    <ul>
+      <li><strong>Monthly, billed after the month.</strong> A full month costs exactly the plan price. A pause, a kitchen holiday, a mid-month start or a last day mid-month each take their plan days off it, pro rata.</li>
+      <li><strong>Prepaid pack of meal-days.</strong> The customer pays for, say, 26 meal-days up front. A pause or a kitchen holiday does not give money back — it pushes the last delivery day out. That is the "extend" every pack customer asks for, done for you.</li>
+    </ul>
+
+    <p><strong>Pauses and skips, with your cut-off.</strong> You set when changes close: "by 8pm the night before", or "by 7am the same day". A request that arrives after the cut-off for tomorrow does not get refused and it does not get silently accepted either — tomorrow's tiffin goes out as planned and the pause starts on the first day that can still change, and the requester is told exactly that. A skip is a one-day pause. An open-ended pause runs until resumed. You can cap paused days per month on a plan. You, the owner, can override the cut-off for a call that reached you in time; a customer never can.</p>
+
+    <p><strong>A self-serve pause link per customer.</strong> Each subscriber gets an unguessable link. It opens a small page with their first name, their plan, the next fourteen plan days and their pauses — no address, no phone number, no bills — where they can pause, skip, resume or cancel a pause within your cut-off. Make a new link and the old one stops working.</p>
+
+    <p><strong>The daily roster.</strong> For any day: every drop grouped by route and in stop order, with address, phone, meals, quantity and notes ("Jain", "ring twice"); the kitchen's cook count per meal slot; and who is <em>not</em> going out — paused, or at the end of their pack. Print it or download it as CSV for the rider.</p>
+
+    <p><strong>Bills.</strong> Monthly bills are issued once the month is over, numbered in sequence, with the delivered, paused, holiday and outside-subscription days shown. Pack bills are issued when a pack is bought or renewed. Your FSSAI number (or sanitary permit / LTO in the Philippines), your GSTIN or TIN, a <code>upi://pay</code> link with the amount filled in, or your GCash/Maya number go on the bill. You record payment by UPI, GCash, Maya, cash or bank with its reference. Once a month is billed its days are locked: no pause, resume or date change can reach back into it, so an issued bill never disagrees with the book.</p>
+
+    <h2>Worked example</h2>
+    <p>An Indian kitchen, cut-off 20:00 the day before. Asha is on <em>Veg lunch</em>, Monday to Saturday, ₹3,000 a month, one tiffin.</p>
+    <ol class="steps">
+      <li>At 21:15 on Monday 7 December 2026 she asks to pause Tuesday 8th to Thursday 10th. Tuesday's cut-off passed at 20:00, so Tuesday's tiffin goes out; the pause is recorded for <strong>9–10 December</strong> and the screen says why.</li>
+      <li>December 2026 has <strong>27</strong> Monday-to-Saturday days. Asha received 25. Her December bill is ₹3,000 × 25 ÷ 27 = ₹2,777.777… which is rounded once, half up, to <strong>₹2,777.78</strong>.</li>
+      <li>If you had entered a 5 per cent tax rate in settings, the bill adds ₹138.89 for a total of ₹2,916.67. The tool ships no rate; it uses yours.</li>
+      <li>Ben is on a <em>26-day pack</em> starting Monday 7 December. With no pauses his last tiffin is Tuesday 5 January 2027. A two-day pause on 8–9 December moves it to <strong>Thursday 7 January</strong>; marking 25 December a kitchen holiday moves it to Friday 8 January.</li>
+    </ol>
+
+    <h2>The rules it implements</h2>
+    <h3>India</h3>
+    <ul>
+      <li><strong>Food Safety and Standards Act, 2006</strong> and the <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong>: a tiffin service is a food business and holds an FSSAI registration or licence. FSSAI has directed food businesses to quote that number on the bills and invoices they issue (an order effective 1 October 2021 — check the current direction), so the tool prints it on every bill when you enter it. It does not tell you which tier you need.</li>
+      <li><strong>GST</strong> — <strong>Central Goods and Services Tax Act, 2017</strong>. Whether you charge GST, and at what rate, depends on your registration and turnover; the tool has <strong>no built-in rate</strong> and uses the one you enter. <strong>Rule 46 of the CGST Rules, 2017</strong> lists what a tax invoice must carry; this tool's bill does not claim to satisfy it, and says so on the bill.</li>
+      <li><strong>UPI</strong> — the bill carries a <code>upi://pay</code> link (payee address, name, amount, currency, bill number as the note) in the URL form NPCI's UPI deep-link specification defines, for the customer to tap or for any QR app to encode. The tool never talks to a bank or payment app.</li>
+    </ul>
+    <h3>Philippines</h3>
+    <ul>
+      <li><strong>Code on Sanitation of the Philippines (Presidential Decree No. 856)</strong>: a food establishment operates on a sanitary permit from the local health office. Enter its number (or your FDA licence to operate) and it prints on every statement.</li>
+      <li><strong>BIR</strong> — under the <strong>Ease of Paying Taxes Act (Republic Act No. 11976)</strong> the invoice is the primary document of a sale. The tool's statement is <strong>not a BIR-registered invoice</strong> and says so: issue your registered invoice as usual. VAT or percentage tax, and the rate, are yours to enter — none is built in.</li>
+      <li><strong>E-wallets</strong> — your GCash or Maya number prints on the statement, and payments are recorded against it with their reference number.</li>
+    </ul>
+    <h3>Customer data</h3>
+    <p>Names, phone numbers and addresses are personal data under India's <strong>Digital Personal Data Protection Act, 2023</strong> and the Philippines' <strong>Data Privacy Act of 2012 (Republic Act No. 10173)</strong>. The tool keeps them in one file on your machine, readable only by you, and the customer pause page shows a first name and nothing else personal. You remain responsible for how you collect and use them.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/tiffin-meal-subscription-manager
+cd tiffin-meal-subscription-manager
+go build -o tiffin-meal-subscription-manager .
+./tiffin-meal-subscription-manager            # owner screen on http://127.0.0.1:8080
+
+# serve customers' pause links on the shop Wi-Fi, on a separate port
+./tiffin-meal-subscription-manager -self-addr 0.0.0.0:8081 -self-url http://192.168.1.20:8081
+
+# run the tests
+go test ./...</pre>
+    <p>The owner screen binds to loopback. The <code>-self-addr</code> listener serves <strong>only</strong> the customer pause pages and their API — never the owner screen, the roster or the bills — so it is the one to put on your Wi-Fi or behind a tunnel you run. Without it, the links work on the owner's own machine only.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Cut-off that explains itself</h3><p>Late requests start on the first day that can still change, and the requester is told which day goes out anyway.</p></div>
+      <div class="feat"><h3>Pro-rata, rounded once</h3><p>Price × tiffins × delivered days ÷ plan days, in paise or centavos, one integer division, half up.</p></div>
+      <div class="feat"><h3>Packs that extend</h3><p>Pauses and kitchen holidays push the last day out; renewals follow straight on; unused meals are valued pro rata.</p></div>
+      <div class="feat"><h3>Roster by route</h3><p>Stop order, notes, cook counts per slot, and who is held back today. Print or CSV.</p></div>
+      <div class="feat"><h3>Self-serve link</h3><p>Customers pause and resume within your rules; a new link retires the old one.</p></div>
+      <div class="feat"><h3>Billed months are locked</h3><p>No pause or edit can reach back into a month already billed, so bills and book always agree.</p></div>
+    </div>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, written atomically with owner-only permissions. Back it up by copying that file. The tool makes <strong>no outbound network call</strong> — no account, telemetry, analytics, SMS, payment gateway, third-party script or font.</p>
+
+    <div class="note">
+      <p><strong>Scope.</strong> It does not send reminders or messages, collect payments, file GST or BIR returns, issue BIR-registered invoices, manage menus or inventory, or optimise routes (stop order is yours). Pauses cover whole days across every meal slot of the plan. Monthly plans are billed in arrears; a kitchen that wants to be paid in advance should use packs.</p>
+      <p>This is a planning and record-keeping aid, not legal or tax advice. Confirm tax treatment and the particulars your bills need with your accountant, the GST portal, FSSAI or the BIR before relying on anything here.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/tiffin-meal-subscription-manager">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

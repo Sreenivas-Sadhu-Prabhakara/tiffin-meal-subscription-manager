@@ -1,0 +1,16 @@
+# the built binary
+/tiffin-meal-subscription-manager
+/tiffin-meal-subscription-manager.exe
+
+# the subscriber book — customers' names, phones and addresses, never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+node_modules/
